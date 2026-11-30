@@ -199,9 +199,8 @@ body.controller-issues.action-show #content > div.issue.details.private {
 }
 
 /* Chili: copy icon after the issue subject (issueSubjectTitle.js). The subject
-   stays plain, selectable text. With a mouse the icon shows while the heading
-   is hovered or focused; on touch screens it is always shown. "Copied" appears
-   for 2 s in the line below. */
+   stays plain, selectable text. The icon is always shown, light grey, and
+   darker on hover. "Copied" appears for 2 s in the line below. */
 body.controller-issues.action-show #content > h2[data-issue-title] > .issue-subject-copy {
   min-inline-size: 28px;
   min-block-size: 28px;
@@ -230,17 +229,6 @@ body.controller-issues.action-show #content > h2[data-issue-title] > .issue-subj
   svg {
     width: 18px;
     height: 18px;
-  }
-}
-
-@media (hover: hover) {
-  body.controller-issues.action-show #content > h2[data-issue-title] > .issue-subject-copy {
-    opacity: 0;
-  }
-
-  body.controller-issues.action-show #content > h2[data-issue-title]:is(:hover, :focus-within) > .issue-subject-copy,
-  body.controller-issues.action-show #content > h2[data-issue-title] > .issue-subject-copy:is([data-copied], [data-failed]) {
-    opacity: 1;
   }
 }
 
