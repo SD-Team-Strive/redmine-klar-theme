@@ -4766,15 +4766,14 @@ body.controller-issues.action-show #content > div.issue.details.private {
 }
 
 /* Chili: private notes in the issue history are tinted light red over their
-   whole height, with a dark red stripe on the left, so a long private note is
-   recognisable anywhere, not only at its "Private" badge. The stripe stays in
+   whole height and framed in a stronger light red, so a long private note is
+   recognisable anywhere, not only at its "Private" badge. The frame stays in
    forced-colors mode, where backgrounds are dropped. A note opened by its link
    (#note-5) keeps Klar's highlighted header. */
 .journals .journal.private-notes {
   padding: 4px 4px 8px;
   background-color: #fff8f8;
-  border: 1px solid #f2d4d4;
-  border-left: 3px solid #b23600;
+  border: 1px solid #e0a8a8;
   border-radius: 8px;
 }
 .journals .journal.private-notes > .note > h4.journal-header,

@@ -11,6 +11,8 @@
 // Light red of private content: private issue card and private notes
 $chiliPrivateBg:     #fff8f8;
 $chiliPrivateBorder: #f2d4d4;
+// Frame of a private note: stronger than the card border, so it reads as a cue
+$chiliPrivateNoteBorder: #e0a8a8;
 
 /* Chili: role names in bold in the project Overview's Members box */
 .members.box p span.label {
@@ -203,15 +205,14 @@ body.controller-issues.action-show #content > div.issue.details.private {
 }
 
 /* Chili: private notes in the issue history are tinted light red over their
-   whole height, with a dark red stripe on the left, so a long private note is
-   recognisable anywhere, not only at its "Private" badge. The stripe stays in
+   whole height and framed in a stronger light red, so a long private note is
+   recognisable anywhere, not only at its "Private" badge. The frame stays in
    forced-colors mode, where backgrounds are dropped. A note opened by its link
    (#note-5) keeps Klar's highlighted header. */
 .journals .journal.private-notes {
   padding: $spaceXxs $spaceXxs $spaceXs;
   background-color: $chiliPrivateBg;
-  border: $borderWidth solid $chiliPrivateBorder;
-  border-left: 3px solid $statusErrorText;
+  border: $borderWidth solid $chiliPrivateNoteBorder;
   border-radius: $radiusBase;
 
   > .note > h4.journal-header,
