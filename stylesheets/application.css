@@ -4744,8 +4744,41 @@ div.issue.details .attributes .attribute.progress .value {
 /* Chili: the issue reference ("Bug #123") in bold in Spent time lists, on the
    Spent time page and in My page's Spent time block, so it stands out from the
    subject after it. A closed issue keeps its strikethrough. */
-table.time-entries td.issue a.issue {
+table.time-entries td:is(.issue, .subject) a.issue {
   font-weight: 700;
+}
+
+/* Chili: emphasize the number in ticket references across Klar pages. */
+.klar-issue-number,
+.ta-issue-number {
+  font-weight: 700;
+}
+
+/* Chili: give the date and subtotal rows in My page's Spent time block a header background. */
+#block-timelog table.time-entries > tbody > tr.odd:not(.time-entry) {
+  background-color: #e5e5e5;
+}
+
+/* Chili: carry the private badge's tint into the issue details card. */
+body.controller-issues.action-show #content > div.issue.details.private {
+  background-color: #fff8f8;
+  border-color: #f2d4d4;
+}
+
+/* Chili: the copy button keeps the subject's heading styles and wrapping. */
+body.controller-issues.action-show #content > h2[data-issue-title] > .issue-subject-copy {
+  all: unset;
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  cursor: copy;
+}
+body.controller-issues.action-show #content > h2[data-issue-title] > .issue-subject-copy:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+body.controller-issues.action-show #content > h2[data-issue-title] > .issue-subject-copy:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 @media print {

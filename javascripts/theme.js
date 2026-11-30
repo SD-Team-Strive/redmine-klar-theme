@@ -80,6 +80,10 @@
   }
 
   // src/js/issueSubjectTitle.js
+  var COPY_LABELS = {
+    de: { action: "Betreff kopieren", success: "Betreff kopiert", failure: "Betreff konnte nicht kopiert werden" },
+    en: { action: "Copy ticket subject", success: "Subject copied", failure: "Could not copy subject" }
+  };
   function isIssuePage() {
     const { classList } = document.body;
     return classList.contains("controller-issues") && classList.contains("action-show");
@@ -109,10 +113,106 @@
       return;
     }
     const key = createKeyLine(title);
-    title.textContent = subject.textContent.trim();
+    const subjectText = subject.textContent.trim();
+    title.textContent = subjectText;
+    if (navigator.clipboard?.writeText) {
+      const language = (document.documentElement.lang || "").slice(0, 2).toLowerCase();
+      const labels2 = COPY_LABELS[language] || COPY_LABELS.en;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "issue-subject-copy";
+      button.title = labels2.action;
+      button.setAttribute("aria-label", `${subjectText}, ${labels2.action}`);
+      button.textContent = subjectText;
+      const status = document.createElement("span");
+      status.setAttribute("role", "status");
+      key.appendChild(status);
+      button.addEventListener("click", async () => {
+        status.textContent = "";
+        try {
+          await navigator.clipboard.writeText(subjectText);
+          status.textContent = labels2.success;
+        } catch {
+          status.textContent = labels2.failure;
+        }
+      });
+      title.replaceChildren(button);
+    }
     title.setAttribute("data-issue-title", "");
     title.insertAdjacentElement("afterend", key);
     card.setAttribute("data-subject-promoted", "");
+  }
+
+  // src/js/issueNumbers.js
+  var ISSUE_LINK = 'a[href*="issues/"]';
+  var ISSUE_REFERENCES = [
+    ISSUE_LINK,
+    ".issue-key-label",
+    "#sticky-issue-header .issue-heading",
+    "table.issues td.parent",
+    ".ta-recent-issue[data-issue-id] > span:last-child",
+    ".ta-pick",
+    ".ta-logged-title[data-issue-id] > a"
+  ].join(", ");
+  function issueNumberPattern(reference) {
+    if (reference.matches(".ta-pick") && !reference.querySelector('input[value^="issue-"]')) {
+      return null;
+    }
+    if (!reference.matches(ISSUE_LINK)) {
+      return /#\d+\b/;
+    }
+    let url;
+    try {
+      url = new URL(reference.getAttribute("href"), document.baseURI);
+    } catch {
+      return null;
+    }
+    const issueNumber = url.pathname.match(/\/issues\/(\d+)\/?$/)?.[1];
+    if (url.origin !== window.location.origin || !issueNumber) {
+      return null;
+    }
+    return reference.textContent.trim() === issueNumber ? new RegExp(issueNumber) : new RegExp(`#${issueNumber}(?!\\d)`);
+  }
+  function emphasizeIssueNumber(reference) {
+    const pattern = issueNumberPattern(reference);
+    if (!pattern) {
+      return;
+    }
+    const text2 = document.createTreeWalker(reference, NodeFilter.SHOW_TEXT);
+    for (let node = text2.nextNode(); node; node = text2.nextNode()) {
+      const match = node.data.match(pattern);
+      if (!match) {
+        continue;
+      }
+      if (!node.parentElement.closest("strong, b")) {
+        const number = document.createElement("strong");
+        number.className = "klar-issue-number";
+        number.textContent = match[0];
+        node.replaceWith(node.data.slice(0, match.index), number, node.data.slice(match.index + match[0].length));
+      }
+      return;
+    }
+  }
+  function highlightIssueNumbers() {
+    document.querySelectorAll(ISSUE_REFERENCES).forEach(emphasizeIssueNumber);
+    new MutationObserver((records) => {
+      const references = /* @__PURE__ */ new Set();
+      for (const { addedNodes } of records) {
+        for (const node of addedNodes) {
+          const reference = node.parentElement?.closest(ISSUE_REFERENCES);
+          if (reference) {
+            references.add(reference);
+          }
+          if (node.nodeType === Node.ELEMENT_NODE) {
+            if (node.matches(ISSUE_REFERENCES)) {
+              references.add(node);
+            }
+            node.querySelectorAll(ISSUE_REFERENCES).forEach((element) => references.add(element));
+          }
+        }
+      }
+      references.forEach(emphasizeIssueNumber);
+    }).observe(document.body, { childList: true, subtree: true });
   }
 
   // src/js/editorLivePreview.js
@@ -646,6 +746,7 @@
   function init() {
     insertHeaderLogo();
     promoteIssueSubject();
+    highlightIssueNumbers();
     enableEditorLivePreview();
     insertFooterCredit();
     collapseQueryFilters();
