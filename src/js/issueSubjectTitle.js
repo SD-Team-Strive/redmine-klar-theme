@@ -12,10 +12,15 @@
 // [data-subject-promoted], .issue-key)
 // =============================================================================
 
+// Chili: copy button after the subject. The subject stays plain text, so
+// parts of it can still be selected; only the button copies.
 const COPY_LABELS = {
-  de: { action: 'Betreff kopieren', success: 'Betreff kopiert', failure: 'Betreff konnte nicht kopiert werden' },
-  en: { action: 'Copy ticket subject', success: 'Subject copied', failure: 'Could not copy subject' },
+  de: { action: 'Betreff kopieren', success: 'Kopiert', failure: 'Kopieren fehlgeschlagen' },
+  en: { action: 'Copy subject', success: 'Copied', failure: 'Copy failed' },
 };
+const COPY_FEEDBACK_MS = 2000;
+let copyTimer = 0;
+let lastCopyMessage = '';
 
 function isIssuePage() {
   const { classList } = document.body;
@@ -40,6 +45,81 @@ function createKeyLine(title) {
   return key;
 }
 
+// Redmine's own icon sprite; its address (with digest) comes from an icon on
+// the page, as in myPageAddBlock.js
+function spriteIcon(name) {
+  const sample = document.querySelector('svg.icon-svg use[href*="#icon--"]');
+  if (!sample) {
+    return null;
+  }
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 's18 icon-svg');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS(ns, 'use');
+  use.setAttribute('href', `${sample.getAttribute('href').split('#')[0]}#icon--${name}`);
+  svg.appendChild(use);
+  return svg;
+}
+
+function addCopyButton(title, key, subjectText) {
+  // Without the clipboard API (not HTTPS) every copy would fail: no button.
+  // Clipboard icon, as on Redmine's code-block copy button; the two-squares
+  // "copy" icon is Redmine's "Copy issue" action, shown icon-only on phones.
+  const icon = spriteIcon('copy-pre-content');
+  if (!navigator.clipboard?.writeText || !icon) {
+    return;
+  }
+  const language = (document.documentElement.lang || '').slice(0, 2).toLowerCase();
+  const labels = COPY_LABELS[language] || COPY_LABELS.en;
+  const use = icon.firstElementChild;
+  const copyHref = use.getAttribute('href');
+  const checkedHref = `${copyHref.split('#')[0]}#icon--checked`;
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'issue-subject-copy';
+  button.title = labels.action;
+  button.setAttribute('aria-label', labels.action);
+  button.appendChild(icon);
+
+  // Visible message and live region in one, outside the button
+  const status = document.createElement('span');
+  status.className = 'issue-subject-copy-status';
+  status.setAttribute('role', 'status');
+  key.appendChild(status);
+
+  const report = ok => {
+    clearTimeout(copyTimer);
+    let message = ok ? labels.success : labels.failure;
+    // VoiceOver skips a message identical to the previous one
+    if (message === lastCopyMessage) {
+      message += ' ';
+    }
+    lastCopyMessage = message;
+    button.toggleAttribute('data-copied', ok);
+    button.toggleAttribute('data-failed', !ok);
+    use.setAttribute('href', ok ? checkedHref : copyHref);
+    status.textContent = message;
+    copyTimer = setTimeout(() => {
+      button.removeAttribute('data-copied');
+      button.removeAttribute('data-failed');
+      use.setAttribute('href', copyHref);
+      status.textContent = '';
+    }, COPY_FEEDBACK_MS);
+  };
+
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(subjectText);
+      report(true);
+    } catch {
+      report(false);
+    }
+  });
+  title.append(' ', button);
+}
+
 export function promoteIssueSubject() {
   if (!isIssuePage()) {
     return;
@@ -57,30 +137,7 @@ export function promoteIssueSubject() {
   const subjectText = subject.textContent.trim();
   title.textContent = subjectText;
 
-  if (navigator.clipboard?.writeText) {
-    const language = (document.documentElement.lang || '').slice(0, 2).toLowerCase();
-    const labels = COPY_LABELS[language] || COPY_LABELS.en;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'issue-subject-copy';
-    button.title = labels.action;
-    button.setAttribute('aria-label', `${subjectText}, ${labels.action}`);
-    button.textContent = subjectText;
-
-    const status = document.createElement('span');
-    status.setAttribute('role', 'status');
-    key.appendChild(status);
-    button.addEventListener('click', async () => {
-      status.textContent = '';
-      try {
-        await navigator.clipboard.writeText(subjectText);
-        status.textContent = labels.success;
-      } catch {
-        status.textContent = labels.failure;
-      }
-    });
-    title.replaceChildren(button);
-  }
+  addCopyButton(title, key, subjectText);
 
   title.setAttribute('data-issue-title', '');
   title.insertAdjacentElement('afterend', key);

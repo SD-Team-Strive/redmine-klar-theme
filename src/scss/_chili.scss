@@ -198,20 +198,53 @@ body.controller-issues.action-show #content > div.issue.details.private {
   border-color: #f2d4d4;
 }
 
-/* Chili: the copy button keeps the subject's heading styles and wrapping. */
+/* Chili: copy icon after the issue subject (issueSubjectTitle.js). The subject
+   stays plain, selectable text. With a mouse the icon shows while the heading
+   is hovered or focused; on touch screens it is always shown. "Copied" appears
+   for 2 s in the line below. */
 body.controller-issues.action-show #content > h2[data-issue-title] > .issue-subject-copy {
-  all: unset;
-  display: inline-block;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  cursor: copy;
+  min-inline-size: 28px;
+  min-block-size: 28px;
+  height: auto;
+  margin-inline-start: $spaceXxs;
+  padding: 0;
+  vertical-align: middle;
+  color: $colorTextTertiary;
+  background: transparent;
+  border: 0;
+  border-radius: $radiusSm;
+  box-shadow: none;
+  transition: opacity $transitionFast, background-color $transitionFast, color $transitionFast;
 
-  &:is(:hover, :focus-visible) {
-    text-decoration: underline;
+  &:hover,
+  &[data-copied] {
+    color: $colorTextPrimary;
+    background-color: $colorHoverBg;
   }
 
+  // box-shadow: none above would also remove Klar's focus ring
   &:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
+    @include focusRing;
   }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (hover: hover) {
+  body.controller-issues.action-show #content > h2[data-issue-title] > .issue-subject-copy {
+    opacity: 0;
+  }
+
+  body.controller-issues.action-show #content > h2[data-issue-title]:is(:hover, :focus-within) > .issue-subject-copy,
+  body.controller-issues.action-show #content > h2[data-issue-title] > .issue-subject-copy:is([data-copied], [data-failed]) {
+    opacity: 1;
+  }
+}
+
+.issue-key > .issue-subject-copy-status {
+  color: $colorTextPrimary;
+  font-weight: $fontWeightSemibold;
 }

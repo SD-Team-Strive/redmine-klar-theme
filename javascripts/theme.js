@@ -81,9 +81,12 @@
 
   // src/js/issueSubjectTitle.js
   var COPY_LABELS = {
-    de: { action: "Betreff kopieren", success: "Betreff kopiert", failure: "Betreff konnte nicht kopiert werden" },
-    en: { action: "Copy ticket subject", success: "Subject copied", failure: "Could not copy subject" }
+    de: { action: "Betreff kopieren", success: "Kopiert", failure: "Kopieren fehlgeschlagen" },
+    en: { action: "Copy subject", success: "Copied", failure: "Copy failed" }
   };
+  var COPY_FEEDBACK_MS = 2e3;
+  var copyTimer = 0;
+  var lastCopyMessage = "";
   function isIssuePage() {
     const { classList } = document.body;
     return classList.contains("controller-issues") && classList.contains("action-show");
@@ -101,6 +104,68 @@
     }
     return key;
   }
+  function spriteIcon(name) {
+    const sample = document.querySelector('svg.icon-svg use[href*="#icon--"]');
+    if (!sample) {
+      return null;
+    }
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "s18 icon-svg");
+    svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS(ns, "use");
+    use.setAttribute("href", `${sample.getAttribute("href").split("#")[0]}#icon--${name}`);
+    svg.appendChild(use);
+    return svg;
+  }
+  function addCopyButton(title, key, subjectText) {
+    const icon = spriteIcon("copy-pre-content");
+    if (!navigator.clipboard?.writeText || !icon) {
+      return;
+    }
+    const language = (document.documentElement.lang || "").slice(0, 2).toLowerCase();
+    const labels2 = COPY_LABELS[language] || COPY_LABELS.en;
+    const use = icon.firstElementChild;
+    const copyHref = use.getAttribute("href");
+    const checkedHref = `${copyHref.split("#")[0]}#icon--checked`;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "issue-subject-copy";
+    button.title = labels2.action;
+    button.setAttribute("aria-label", labels2.action);
+    button.appendChild(icon);
+    const status = document.createElement("span");
+    status.className = "issue-subject-copy-status";
+    status.setAttribute("role", "status");
+    key.appendChild(status);
+    const report = (ok) => {
+      clearTimeout(copyTimer);
+      let message = ok ? labels2.success : labels2.failure;
+      if (message === lastCopyMessage) {
+        message += "\xA0";
+      }
+      lastCopyMessage = message;
+      button.toggleAttribute("data-copied", ok);
+      button.toggleAttribute("data-failed", !ok);
+      use.setAttribute("href", ok ? checkedHref : copyHref);
+      status.textContent = message;
+      copyTimer = setTimeout(() => {
+        button.removeAttribute("data-copied");
+        button.removeAttribute("data-failed");
+        use.setAttribute("href", copyHref);
+        status.textContent = "";
+      }, COPY_FEEDBACK_MS);
+    };
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(subjectText);
+        report(true);
+      } catch {
+        report(false);
+      }
+    });
+    title.append(" ", button);
+  }
   function promoteIssueSubject() {
     if (!isIssuePage()) {
       return;
@@ -115,29 +180,7 @@
     const key = createKeyLine(title);
     const subjectText = subject.textContent.trim();
     title.textContent = subjectText;
-    if (navigator.clipboard?.writeText) {
-      const language = (document.documentElement.lang || "").slice(0, 2).toLowerCase();
-      const labels2 = COPY_LABELS[language] || COPY_LABELS.en;
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "issue-subject-copy";
-      button.title = labels2.action;
-      button.setAttribute("aria-label", `${subjectText}, ${labels2.action}`);
-      button.textContent = subjectText;
-      const status = document.createElement("span");
-      status.setAttribute("role", "status");
-      key.appendChild(status);
-      button.addEventListener("click", async () => {
-        status.textContent = "";
-        try {
-          await navigator.clipboard.writeText(subjectText);
-          status.textContent = labels2.success;
-        } catch {
-          status.textContent = labels2.failure;
-        }
-      });
-      title.replaceChildren(button);
-    }
+    addCopyButton(title, key, subjectText);
     title.setAttribute("data-issue-title", "");
     title.insertAdjacentElement("afterend", key);
     card.setAttribute("data-subject-promoted", "");

@@ -4765,20 +4765,49 @@ body.controller-issues.action-show #content > div.issue.details.private {
   border-color: #f2d4d4;
 }
 
-/* Chili: the copy button keeps the subject's heading styles and wrapping. */
+/* Chili: copy icon after the issue subject (issueSubjectTitle.js). The subject
+   stays plain, selectable text. With a mouse the icon shows while the heading
+   is hovered or focused; on touch screens it is always shown. "Copied" appears
+   for 2 s in the line below. */
 body.controller-issues.action-show #content > h2[data-issue-title] > .issue-subject-copy {
-  all: unset;
-  display: inline-block;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  cursor: copy;
+  min-inline-size: 28px;
+  min-block-size: 28px;
+  height: auto;
+  margin-inline-start: 4px;
+  padding: 0;
+  vertical-align: middle;
+  color: #737373;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: none;
+  transition: opacity 120ms ease-out, background-color 120ms ease-out, color 120ms ease-out;
 }
-body.controller-issues.action-show #content > h2[data-issue-title] > .issue-subject-copy:is(:hover, :focus-visible) {
-  text-decoration: underline;
+body.controller-issues.action-show #content > h2[data-issue-title] > .issue-subject-copy:hover, body.controller-issues.action-show #content > h2[data-issue-title] > .issue-subject-copy[data-copied] {
+  color: #0a0a0a;
+  background-color: #f5f5f5;
 }
 body.controller-issues.action-show #content > h2[data-issue-title] > .issue-subject-copy:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #a1a1a1;
+}
+body.controller-issues.action-show #content > h2[data-issue-title] > .issue-subject-copy svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (hover: hover) {
+  body.controller-issues.action-show #content > h2[data-issue-title] > .issue-subject-copy {
+    opacity: 0;
+  }
+  body.controller-issues.action-show #content > h2[data-issue-title]:is(:hover, :focus-within) > .issue-subject-copy,
+  body.controller-issues.action-show #content > h2[data-issue-title] > .issue-subject-copy:is([data-copied], [data-failed]) {
+    opacity: 1;
+  }
+}
+.issue-key > .issue-subject-copy-status {
+  color: #0a0a0a;
+  font-weight: 600;
 }
 
 @media print {
