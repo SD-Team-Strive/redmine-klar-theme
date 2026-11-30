@@ -265,3 +265,35 @@ body.controller-issues.action-show #content > h2[data-issue-title] > .issue-subj
   color: $colorTextPrimary;
   font-weight: $fontWeightSemibold;
 }
+
+/* Chili: parent tasks of a child issue as a breadcrumb above the title
+   (issueSubjectTitle.js). Redmine shows them in div.subject, which Klar
+   hides. The direct parent is last, with its subject; the "›" separators are
+   not read out. On phones (#content is a flex row there) it stays above the
+   title. */
+body.controller-issues.action-show #content > .issue-parents {
+  order: -1;
+  margin: 0 0 $spaceXxs;
+  font-size: $fontSizeSm;
+  color: $colorTextTertiary;
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px $spaceXs;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li::before {
+    content: "›" / "";
+    margin-right: $spaceXs;
+    color: $colorTextPlaceholder;
+  }
+
+  a.issue {
+    color: $colorTextSecondary;
+  }
+}

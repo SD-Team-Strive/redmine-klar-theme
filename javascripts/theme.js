@@ -166,6 +166,31 @@
     });
     title.append(" ", button);
   }
+  var PARENT_LABELS = { de: "\xDCbergeordnete Tickets", en: "Parent tasks" };
+  function addParentTrail(title, subjectBox) {
+    const parents = [...subjectBox.querySelectorAll("p")].filter((p) => p.querySelector("a.issue"));
+    if (!parents.length) {
+      return;
+    }
+    const language = (document.documentElement.lang || "").slice(0, 2).toLowerCase();
+    const nav = document.createElement("nav");
+    nav.className = "issue-parents";
+    nav.setAttribute("aria-label", PARENT_LABELS[language] || PARENT_LABELS.en);
+    const list = document.createElement("ol");
+    parents.forEach((p, index) => {
+      const item = document.createElement("li");
+      if (index === parents.length - 1) {
+        item.append(...[...p.childNodes].map((node) => node.cloneNode(true)));
+      } else {
+        const link = p.querySelector("a.issue").cloneNode(true);
+        link.title = p.textContent.trim();
+        item.append(link);
+      }
+      list.append(item);
+    });
+    nav.append(list);
+    title.before(nav);
+  }
   function promoteIssueSubject() {
     if (!isIssuePage()) {
       return;
@@ -181,6 +206,10 @@
     const subjectText = subject.textContent.trim();
     title.textContent = subjectText;
     addCopyButton(title, key, subjectText);
+    const subjectBox = subject.closest("div.subject");
+    if (subjectBox) {
+      addParentTrail(title, subjectBox);
+    }
     title.setAttribute("data-issue-title", "");
     title.insertAdjacentElement("afterend", key);
     card.setAttribute("data-subject-promoted", "");
