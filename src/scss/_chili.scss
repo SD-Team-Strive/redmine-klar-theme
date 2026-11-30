@@ -8,6 +8,12 @@
 @use "variables" as *;
 @use "mixins" as *;
 
+// Light red of private content: private issue card and private notes
+$chiliPrivateBg:     #fff8f8;
+$chiliPrivateBorder: #f2d4d4;
+// Frame of a private note: stronger than the card border, so it reads as a cue
+$chiliPrivateNoteBorder: #e0a8a8;
+
 /* Chili: role names in bold in the project Overview's Members box */
 .members.box p span.label {
   font-weight: bold;
@@ -194,8 +200,31 @@ table.time-entries td:is(.issue, .subject) a.issue {
 
 /* Chili: carry the private badge's tint into the issue details card. */
 body.controller-issues.action-show #content > div.issue.details.private {
-  background-color: #fff8f8;
-  border-color: #f2d4d4;
+  background-color: $chiliPrivateBg;
+  border-color: $chiliPrivateBorder;
+}
+
+/* Chili: private notes in the issue history are tinted light red over their
+   whole height and framed in a stronger light red, so a long private note is
+   recognisable anywhere, not only at its "Private" badge. The frame stays in
+   forced-colors mode, where backgrounds are dropped. A note opened by its link
+   (#note-5) keeps Klar's highlighted header. */
+.journals .journal.private-notes {
+  padding: $spaceXxs $spaceXxs $spaceXs;
+  background-color: $chiliPrivateBg;
+  border: $borderWidth solid $chiliPrivateNoteBorder;
+  border-radius: $radiusBase;
+
+  > .note > h4.journal-header,
+  > h4.journal-header {
+    background-color: transparent;
+  }
+
+  &:target > .note > h4.journal-header,
+  &:target > h4.journal-header,
+  > .note:target > h4.journal-header {
+    background-color: $colorAccentBg;
+  }
 }
 
 /* Chili: copy icon after the issue subject (issueSubjectTitle.js). The subject

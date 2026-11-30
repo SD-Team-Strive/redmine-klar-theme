@@ -4765,6 +4765,26 @@ body.controller-issues.action-show #content > div.issue.details.private {
   border-color: #f2d4d4;
 }
 
+/* Chili: private notes in the issue history are tinted light red over their
+   whole height and framed in a stronger light red, so a long private note is
+   recognisable anywhere, not only at its "Private" badge. The frame stays in
+   forced-colors mode, where backgrounds are dropped. A note opened by its link
+   (#note-5) keeps Klar's highlighted header. */
+.journals .journal.private-notes {
+  padding: 4px 4px 8px;
+  background-color: #fff8f8;
+  border: 1px solid #e0a8a8;
+  border-radius: 8px;
+}
+.journals .journal.private-notes > .note > h4.journal-header,
+.journals .journal.private-notes > h4.journal-header {
+  background-color: transparent;
+}
+.journals .journal.private-notes:target > .note > h4.journal-header, .journals .journal.private-notes:target > h4.journal-header,
+.journals .journal.private-notes > .note:target > h4.journal-header {
+  background-color: #fffce0;
+}
+
 /* Chili: copy icon after the issue subject (issueSubjectTitle.js). The subject
    stays plain, selectable text. The icon is always shown, light grey, and
    darker on hover. "Copied" appears for 2 s in the line below. */
