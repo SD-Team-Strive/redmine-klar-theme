@@ -10,6 +10,7 @@
 //
 //   headerLogo.js         Logo-Link im Kopf + Fallback-Kachel
 //   issueSubjectTitle.js  Ticket-Ansicht: Betreff als Seitentitel
+//   issueNumbers.js       Chili: make ticket numbers easy to scan
 //   editorLivePreview.js  Text-Editor: Vorschau ein/aus und live
 //   footerCredit.js       Footer: "Theme: Klar von stbt.de"
 //   queryFilters.js       Listen: Filter eingeklappt mit Zusammenfassung
@@ -21,6 +22,7 @@
 
 import { claimBrandingLogo, insertHeaderLogo } from './headerLogo.js';
 import { promoteIssueSubject } from './issueSubjectTitle.js';
+import { highlightIssueNumbers } from './issueNumbers.js';
 import { enableEditorLivePreview } from './editorLivePreview.js';
 import { insertFooterCredit } from './footerCredit.js';
 import { collapseQueryFilters } from './queryFilters.js';
@@ -32,6 +34,7 @@ import { markCurrentPage } from './currentPage.js';
 function init() {
   insertHeaderLogo();
   promoteIssueSubject();
+  highlightIssueNumbers();
   enableEditorLivePreview();
   insertFooterCredit();
   collapseQueryFilters();
