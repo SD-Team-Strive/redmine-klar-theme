@@ -4676,6 +4676,22 @@ body:has(#admin-menu) #top-menu ul > li > a.administration {
     outline-offset: -2px;
   }
 }
+/* Chili: keyboard focus in high-contrast mode (forced colours). Klar and the
+   plugins draw most focus rings with box-shadow, which forced colours removes,
+   so focus was invisible on buttons, fields and menus. A system-colour outline
+   shows it there. !important because many rules set outline: none with a
+   higher specificity; this applies only in forced colours. */
+@media (forced-colors: active) {
+  :focus-visible,
+  input:is([type=date], [type=time], [type=datetime-local]):focus-within {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
+  :is(input, select, textarea):focus-visible,
+  input:is([type=date], [type=time], [type=datetime-local]):focus-within {
+    outline-offset: -2px;
+  }
+}
 /* Chili: My page "Add" when a searchable-dropdown plugin (select2) has
    replaced the select: the same underline on hover as Klar gives the select
    itself (pages/_myPage.scss). */
@@ -4841,6 +4857,7 @@ body.controller-issues.action-show #content > .issue-parents ol {
   list-style: none;
 }
 body.controller-issues.action-show #content > .issue-parents li + li::before {
+  content: "›";
   content: "›"/"";
   margin-right: 8px;
   color: #a1a1a1;
